@@ -1,0 +1,56 @@
+\section{Vote Margins and Class-Specific Errors}
+\label{app:visual}
+\begin{figure}[H]
+\centering\input{plots/vote_margin}
+\caption{\textbf{Higher consensus predicts higher top-1 accuracy.} A. Number of minority votes in each of the 5,956 clips with a unique leader. B. Primary-model accuracy by gap between the top two vote counts. The eight bins contain 602, 571, 555, 606, 559, 607, 717 and 1,739 clips. The two panels group clips by different quantities.}
+\label{fig:margin}
+\end{figure}
+
+\paragraph{A one-vote lead.}
+On the 602 clips decided by one vote, the paired model recovers the leader on 53.0\% and the shuffled model on 50.2\%. When the gap is at least eight votes, the two scores exceed 97\%. We retain the narrow decisions because they are precisely the cases in which alternative interpretations matter.
+
+\begin{figure}[H]
+\centering\input{plots/classes}
+\caption{\textbf{The largest gain in recall is for sadness.} A. Top-1 recall by the viewers' leading category. B. Most common incorrect prediction by the paired model. Counts give errors of that type over all clips with that leader.}
+\label{fig:classes}
+\end{figure}
+\paragraph{Variation across actors.}
+The per-actor differences in Figure~\ref{fig:forest}B range from $-0.0861$ to $+0.0380$ nats. The middle half lie between $-0.0586$ and $-0.0165$. The actor-weighted mean is $-0.0333$, close to the clip-weighted estimate of $-0.0330$.
+
+\clearpage
+\section{Training Dynamics and Random Seeds}
+\label{app:training}
+\begin{figure}[H]
+\centering\input{plots/epochs}
+\caption{\textbf{Held-out performance over nine training epochs.} At each epoch we average the primary model's individual scores across four folds and three seeds, weighting each fold by the number of scored clips. Full CE uses 6,296 clips and top-1 accuracy uses 5,956. Table~\ref{tab:main} scores the ensemble obtained by averaging the final logits.}
+\label{fig:epochs}
+\end{figure}
+\paragraph{Choice of epoch.}
+The training protocol uses the ninth epoch for every target. The paired model's mean individual CE falls from 1.074 to 0.962 over the first five epochs and ends at 0.968. Combining the three sets of final logits gives 0.9524. Using the same final epoch avoids selecting a separate stopping point for each condition on the evaluation folds.
+
+\begin{figure}[H]
+\centering\input{plots/seeds}
+\caption{\textbf{Sensitivity to initialization and the assignment of votes.} Entries are paired minus control conditional CE (nats) on 5,006 clips. Blue indicates lower loss with paired votes and orange indicates higher loss. Negative values favor the original pairing. Columns 1--3 vary the permutation. The last two columns hold the group-mean control fixed and vary the training rule.}
+\label{fig:seedmap}
+\end{figure}
+\paragraph{Variation across random seeds.}
+With soft targets, the paired model outperforms all three shuffles under every initialization. Against the group mean, it does so for only one of the three seeds. The corresponding differences under sampling range from $-0.01261$ to $-0.00461$. Each cell shares training examples with other cells, so the nine combinations describe sensitivity to random choices.
+
+\clearpage
+\section{Transfer Across Corpora and Viewing Conditions}
+\label{app:general}
+\begin{figure}[H]
+\centering\input{plots/transfer}
+\caption{\textbf{Supervised transfer by speaker.} Open circles show the difference in mean full CE for each speaker. Small vertical offsets separate neighboring values. Vertical marks show clip-weighted differences across 240 RAVDESS Speech, 84 Song and 257 MSP-Face clips. Negative differences favor the fusion network trained on CREMA-D. Both networks learn input and output layers from target labels.}
+\label{fig:speaker}
+\end{figure}
+\paragraph{Variation across speakers.}
+On Speech, the differences for individual actors range from $-0.152$ to $+0.028$ nats. The seven additional singers all have lower loss with the source-trained fusion network. MSP-Face shows gains and losses of similar maximum magnitude across speakers, with a pooled difference of $+0.0239$.
+
+\begin{figure}[H]
+\centering\input{plots/human}
+\caption{\textbf{Human judgments across viewing conditions.} We compare the observed assignment of audiovisual votes with the expected assignment within matched groups. Positive reductions mean that responses collected from sound or image alone predict the alternatives for the same performance better than for a random match. The analysis uses human ratings throughout.}
+\label{fig:human}
+\end{figure}
+\paragraph{Coverage.}
+The human comparison uses the complete RAVDESS rating tables. It includes 940 matched Speech clips and 644 matched Song clips. These counts exceed the media subsets used for the supervised transfer analysis above. The two experiments measure different forms of generalization.

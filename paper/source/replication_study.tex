@@ -1,0 +1,72 @@
+\subsection{Shuffled Votes and Their Group Mean}
+\label{sec:rep}
+For fixed logits, the expected loss under shuffling equals the loss against the group mean $\bar q_g$. We train \avg{} on this distribution to remove the randomness of a single assignment. The mean includes the focal clip, preserves leading shares and group totals, smooths some targets and leaves singletons unchanged.
+
+We retain the data, folds and optimization settings but use lightweight facial features and log-mel spectrograms (106,502 trainable parameters). We cross three model seeds with three permutations, average logits over model seeds, then average scores over permutations. The primary study used one permutation per model seed.
+
+\begin{table}[t]
+\centering\small
+\caption{Lightweight model on the same CREMA-D folds. Both losses are in nats. Top-1 and exact top-2 set accuracy are percentages. Bold indicates the best score within each training rule.}
+\label{tab:small}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Target & \cehead & \fullhead & \topone & \toptwo\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Soft targets}}\\
+\prior &1.2831&1.0747&76.14&48.84\\
+\shuf{} (3 draws)&1.2849&1.0759&75.68&49.43\\
+\avg &1.2767&1.0705&76.29&49.02\\
+Half paired, half mean&\textbf{1.2683}&1.0594&\textbf{76.63}&50.18\\
+\real&1.2697&\textbf{1.0578}&76.49&\textbf{50.85}\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{One sampled label per clip per epoch}}\\
+Global shuffle&1.6043&1.8458&21.66&9.50\\
+\shuf{} (1 draw)&1.2651&1.0637&76.38&50.36\\
+\avg&1.2668&1.0633&76.51&50.26\\
+\real&\textbf{1.2524}&\textbf{1.0494}&\textbf{77.07}&\textbf{51.16}\\
+\midrule
+Clips &5,006&6,296&5,956&3,894\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{How much of the gap remains?}
+All nine combinations of model and permutation seed favor \real{} over \shuf{} (Appendix~\ref{app:align}). For the ensembles, the difference in $\mc$ is $-0.01517$ nats $[-0.02318,-0.00665]$. Training on \avg{} closes 0.00822 nats, or 54\% of this gap (Figure~\ref{fig:bridge}). The remaining \real{} minus \avg{} difference is $-0.00694$ $[-0.01548,0.00241]$. One fold and two individual seeds favor \avg{} (Figure~\ref{fig:seedmap}).
+
+\begin{figure}[t]
+\centering\input{plots/bridge}
+\caption{\textbf{The group mean closes 54\% of the loss gap.} The three marks show conditional CE on the same 5,006 clips under soft training. Segment lengths show the two observed reductions. Lower is better.}
+\label{fig:bridge}
+\end{figure}
+
+\real{} also reduces full CE by 0.01269 nats relative to \avg{} and raises top-2 set accuracy by 1.82 percentage points $[0.66,3.00]$. For audio alone and video alone, \avg{} yields lower conditional loss by 0.01034 and 0.02154 nats, respectively (Figure~\ref{fig:controls}A). Each input configuration has its own projection layers and parameter count (Appendix~\ref{app:light}).
+
+\input{contrasts}
+\subsection{Matching Vote Profiles to Performances}\label{sec:assign}
+We next measure how closely the predictions track variation \emph{within} groups. For each held-out fold, form groups using Eq.~\eqref{eq:group}. Let $R=\mc$ and let $B$ score the same predictions against the group means of $q_i^-$. By Eq.~\eqref{eq:cov}, $A=B-R$ measures the within-group association between votes and log probabilities. A model constant within groups has $A=0$. All 5,006 clips contribute, including singletons with zero alignment.
+
+For the primary model, pairing increases $A$ by 0.09935 nats and raises loss against the group means by 0.06639. The net reduction in $R$ is 0.03296. The lightweight model shows the same trade-off against \avg{} (Appendix~\ref{app:align}).
+
+\paragraph{Two-clip assignment.}
+We compare two actors in a fold who perform the same line under identical emotion and intensity instructions. We require identical leading labels and sorted vote counts but different alternatives. Assigning the two vote profiles to their actual clips yields lower total conditional CE exactly when
+\[
+ (q_i^- - q_j^-)^\top(z_i^- - z_j^-)>0,
+\]
+where $z^-$ omits the common leader. The log normalizers cancel, so a common positive temperature preserves this decision.
+
+On 989 such pairs, the primary model recovers 634 assignments with \real{} (64.11\%) and 620 with \shuf{} (62.69\%). Three folds favor \real{}. The pairs share clips and actors. Appendix~\ref{app:align} reports sensitivity to removing each actor.
+
+
+\subsection{Sampling a Label at Each Epoch}
+We sample one label per clip each epoch \citep{barsoum,gheibi}. We share uniform draws across conditions. The expected gradient equals the soft-target gradient before clipping, but clipping and adaptive updates can change the trajectory.
+
+A global shuffle reduces top-1 accuracy to 21.66\%. A matched shuffle retains 76.38\% (Table~\ref{tab:small}). Sampling from \real{} lowers conditional CE by 0.01275 nats relative to the matched shuffle. We added the sampled \avg{} control after observing this result. The \real{} minus \avg{} gap is $-0.01446$ $[-0.02083,-0.00786]$, negative in all four folds and for all three individual seeds.
+
+The sampled minus soft contrast is $-0.00752$ $[-0.01554,0.00034]$. For \real{} alone, sampling reduces conditional CE by 0.01735 nats $[0.00781,0.02735]$ and changes top-1 accuracy by $+0.57$ points $[-0.17,1.30]$. On the stricter assignment task, sampling adds three correct decisions (627 versus 624).
+
+\subsection{Generalization Across Viewers}
+\label{sec:panels}
+We split 2,443 viewers into two panels. In each fold we train on one panel's votes and score the other panel's judgments of held-out actors, then reverse the roles. This separates viewers during both training and evaluation.
+
+Across 7,012 eligible clip--direction pairs, the soft-target \real{} minus \avg{} difference is $+0.00502$ $[-0.00275,0.01349]$. Scoring on the training panel gives $+0.00571$. Equalizing scoring counts yields a similarly small change. Restoring both training panels shifts the contrast by $-0.01354$ nats (Figure~\ref{fig:controls}B). This change affects both training vote counts and group membership (Appendix~\ref{app:panel}).

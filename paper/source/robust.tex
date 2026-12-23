@@ -1,0 +1,34 @@
+
+\subsection{Sensitivity to Confidence and Panel Composition}
+\paragraph{Temperature scaling.}
+Even fitting 24 temperatures to the evaluation labels, one per fold and observed leader, reduces $\mc$ for \shuf{} only to 1.2009. Unadjusted \real{} scores 1.1788 (Appendix~\ref{app:temp}).
+
+\paragraph{Separate viewers for selection and scoring.}
+To separate the judgments that determine the leader from those that score its alternatives, we split each clip's viewers at random. We require a unique leader among the first $\lfloor n_i/2\rfloor$ viewers and at least one vote for another category among the rest. Exact enumeration gives an eligibility probability of 0.6257, with 5,346 clips admitting at least one split (Appendix~\ref{app:checks}). Conditional loss is 1.1405 for \real{} and 1.1774 for \shuf{}, a difference of $-0.03685$ $[-0.04349,-0.02966]$. Clips with more eligible splits receive more weight.
+
+\subsection{Variation Across Clips}
+All four folds favor \real{}, with differences of $-0.0363$ to $-0.0282$ nats. The direction holds even with one minority vote (Figure~\ref{fig:forest}A). Omitting one sentence at a time yields differences of $-0.0359$ to $-0.0297$. For the 1,336 eligible clips where the leading response differs from the acting instruction, the gap is $-0.0357$.
+
+\paragraph{Matching on performance characteristics.}
+Within each fold, we match clips post hoc on Eq.~\eqref{eq:group} and additional metadata. We score the same predictions twice, first against each clip's own alternatives and then against the mean alternatives of its \emph{other} matches. A model using only the matching variables has the same average score under both assignments.
+
+\begin{table}[t]
+\centering
+\caption{Conditional CE differences in nats (\real{} minus \shuf{}). Negative values favor \real{}. Each row adds a matching criterion and scores the same clips against their own or other matched votes.}
+\label{tab:match}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Matched on & Clips & Own & Other\\
+\midrule
+None & 4,604 & $-0.0353$ & $+0.0940$\\
+Sentence & 2,460 & $-0.0422$ & $+0.0484$\\
+Instruction & 4,028 & $-0.0364$ & $+0.0654$\\
+Sentence and instruction & 1,910 & $-0.0417$ & $+0.0216$\\
+Actor & 1,901 & $-0.0386$ & $+0.0606$\\
+Actor and instruction & 1,469 & $-0.0404$ & $+0.0374$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For the 1,910 clips matched on sentence and acting instruction, the paired model's advantage reverses when it is scored against another performance's votes. The reversal also holds when we match on actor and instruction (Table~\ref{tab:match}). The predictions track variation within these groups.

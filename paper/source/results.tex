@@ -1,0 +1,54 @@
+\section{Experiments}
+\label{sec:results}
+\input{forest}
+\subsection{Data and Evaluation Protocol}
+CREMA-D contains 7,442 recordings \citep{cao}. After four documented media exclusions (Appendix~\ref{app:repro}), 7,438 clips remain. Each has 5--12 audiovisual votes across anger, disgust, fear, happiness, neutrality and sadness. The original split contains 5,149 training, 1,147 validation and 1,142 test clips from 63, 14 and 14 actors. We examined the test split during model development and treat its results as exploratory.
+
+The primary comparison uses the 77 development actors. A seeded permutation (20261213) assigns them to four folds of 20, 19, 19 and 19 actors. For each of the 6,296 clips, we evaluate a model trained on the other folds. This retrospective design holds out actors at fitting time while reusing development data for analysis.
+
+\begin{table}[t]
+\centering
+\caption{CREMA-D results on held-out actors. $\mc$ scores alternative emotions and CE scores all emotions, both in nats. Top-1 is a percentage. The last row gives the sample size for each metric.}
+\label{tab:main}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Target & \cehead & \fullhead & Brier$\downarrow$ & \topone\\
+\midrule
+\prior & 1.2317 & 0.9824 & 0.1071 & 81.77\\
+\shuf & 1.2118 & 0.9710 & 0.1053 & 81.51\\
+\real & \textbf{1.1788} & \textbf{0.9524} & \textbf{0.1024} & \textbf{82.03}\\
+\midrule
+Clips & 5,006 & 6,296 & 6,296 & 5,956\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Uncertainty.}
+We report paired differences with 95\% percentile intervals from 10,000 bootstrap samples of actors (seed 20261213). Each draw retains all predictions for a sampled actor and divides the summed differences by the eligible clip count. The intervals describe variation across actors conditional on the fitted models and observed panels. Secondary comparisons are descriptive.
+
+\subsection{Predicting Alternatives on Held-Out Actors}
+Of 6,296 clips, 340 have tied leaders and 950 are unanimous. On the remaining 5,006, \real{} achieves the lowest conditional loss (Table~\ref{tab:main}). The differences relative to \shuf{} and \prior{} are $-0.0330$ $[-0.0398,-0.0257]$ and $-0.0529$ $[-0.0614,-0.0444]$. The gain extends to 63 of 77 actors (Figure~\ref{fig:forest}B). The median difference is $-0.0364$ nats. Weighting actors equally gives $-0.0333$.
+
+The original pairing also reduces full CE by 0.01858 nats. Of this reduction, 0.01084 comes from predicting the leading share and 0.00774 from allocating the remaining mass (Appendix~\ref{app:checks}). Both training targets give each clip the same leading share.
+
+\begin{table}[t]
+\centering
+\caption{Rank accuracy (\%) and paired differences in percentage points. Top-1 uses 5,956 clips. The other rows use 3,894 clips with unique first and second ranks.}
+\label{tab:rank}\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Metric & \shuf & \real & $\Delta$ [95\% CI]\\
+\midrule
+Top-1 & 81.51 & 82.03 & $+0.52\,[-0.07,1.12]$\\
+Top-2 set & 56.88 & 58.94 & $+2.05\,[0.72,3.32]$\\
+Rank 2 & 48.54 & 49.95 & $+1.41\,[0.10,2.70]$\\
+Runner-up$^*$ & 60.53 & 62.07 & $+1.54\,[0.36,2.67]$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize $^*$Highest prediction after removing the observed leader.
+\end{table}
+
+\paragraph{Ranking.}
+The largest gain in rank accuracy is for the top-two set (Table~\ref{tab:rank}). \real{} recovers both categories on 2,295 clips, 80 more than \shuf{}. It gets the second rank right on 55 additional clips. Top-1 hits increase from 4,855 to 4,886, a gain of 0.52 percentage points whose interval includes zero.
+\input{robust}

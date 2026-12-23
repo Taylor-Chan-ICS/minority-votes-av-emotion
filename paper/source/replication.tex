@@ -1,0 +1,65 @@
+\subsection{Data and Response Spaces}
+\label{app:repro}
+\begin{table}[H]
+\centering
+\caption{Each cell gives clips / speakers. The RAVDESS Song follow-up reuses the pilot model. Speech and Song share some speakers across conditions. Response counts include residual response options.}
+\begin{tabular*}{.92\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Corpus or condition & Responses & Train & Validation & Evaluation\\
+\midrule
+CREMA-D historical & 6 & 5,149 / 63 & 1,147 / 14 & 1,142 / 14\\
+RAVDESS Speech & 9 & 960 / 16 & 240 / 4 & 240 / 4\\
+RAVDESS Song pilot & 7 & 48 / 8 & 24 / 4 & 24 / 4\\
+RAVDESS Song follow-up & 7 & --- & --- & 84 / 7\\
+MSP-Face subset & 9 & 406 / 18 & 437 / 14 & 257 / 16\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Provenance.}
+\href{https://github.com/CheyneyComputerScience/CREMA-D}{CREMA-D} supplies audiovisual counts in \texttt{tabulatedVotes.csv} under ODbL 1.0 and DbCL 1.0. RAVDESS uses the \href{https://doi.org/10.5281/zenodo.1188976}{official media release} and ten audiovisual responses per clip from \href{https://doi.org/10.1371/journal.pone.0196391.s008}{Supplementary Table S5}, including the unclassifiable option. Media are licensed CC BY-NC-SA 4.0. We use the primary emotion choices, official splits and timestamps from the \href{https://github.com/3loi/MSP_Face}{MSP-Face repository}. Its software license does not grant rights to third-party videos. The analysis files contain no audiovisual media. The CREMA-D exclusions are \texttt{1064\_IEO\_DIS\_MD} (multiple performances), \texttt{1064\_TIE\_SAD\_XX} (missing duration), and \texttt{1076\_MTI\_NEU\_XX} and \texttt{1076\_MTI\_SAD\_XX} (short, missing audio). We verified all 7,438 retained count vectors against the audiovisual rows of the official table.
+
+\paragraph{Target label sets.}
+The nine Speech choices are neutral, calm, happy, sad, angry, fearful, disgusted, surprised and unclassifiable. Song omits disgust and surprise. Each additional singer contributes two clips per instructed emotion. For MSP-Face we use anger, disgust, fear, happiness, neutrality, sadness, surprise, contempt and other. Full CE uses primary votes on all 257 clips, including 93 with tied leaders.
+
+\paragraph{Transfer controls.}
+We freeze the six-way routing core in evaluation mode and keep source normalization. Three linear readouts and optional input scales and offsets (initialized to one and zero) minimize target CE. AdamW uses learning rate 0.002, weight decay 0.01, batch size 32 and gradient norm clipping at one. Validation CE selects among 30 epochs. We average probabilities across seeds 13, 37 and 71.
+
+On 24 Song pilot clips, random I/O, source output and source I/O recover 16, 18 and 18 leaders, with CE 1.17390, 0.95138 and 0.92581. These models score the seven additional singers unchanged, without the source ensemble or its calibration.
+
+\clearpage
+\section{Reproducibility and Implementation}
+\paragraph{Training and validation.}
+Folds 1 through 4 used 333, 342, 342 and 342 updates per seed, respectively, for all three weighting losses. The seven historical runs used 63 training and 14 validation actors. On the 1,089 unique validation leaders, \shuf{} scored 911 hits and \real{} scored 910. On the 924 eligible validation clips, $\mc$ favored \real{} (1.14092 versus 1.18543). These rankings motivated reporting separate outcomes. For each gate we searched 10 epochs, ranking by validation accuracy and breaking ties by CE. The selected vote-supervised blend recovers 937 of 1,089 validation leaders and 889 of 1,062 historical test leaders. Equal, learned and vote-supervised mixtures achieved 936, 935 and 937 correct validation leaders. Their validation CE values were 0.92817, 0.92932 and 0.92977.
+\paragraph{Calibration and selection.}
+We consider temperatures $\{0.8,0.9,1,1.1,1.2,1.35\}$ and weights $\{0,0.25,0.5\}$ for a second prediction stream. Leaving one validation actor out at a time, we minimize CE on the other actors and evaluate on the omitted actor. The procedure qualifies for a final fit on all validation actors only if pooled CE falls and conditional CE increases by at most 0.005. The resulting choice is $T=1.10$ and zero weight for the alternate stream. This validation procedure is distinct from the retrospective bound in Appendix~\ref{app:temp}.
+
+\paragraph{Inference cost.}
+The training environment used Python 3.10.12, PyTorch 2.8.0 with CUDA 12.8 and an NVIDIA Tesla T4. The historical CREMA-D predictor takes 5.055 ms per clip at the median (95th percentile 5.279 ms) on CPU with cached features. A separate cold-start T4 run over eight validation clips averaged 5.26 seconds per clip from raw media through the routing branch. The latter timing covers feature extraction and routing only.
+
+\paragraph{Frozen input features.}
+Each cache has eight rows per clip. Widths are 3,079 (BEiT), 3,332 (HuBERT) and 3,080 (WavLM). The three projections and fusion head train 311,494 parameters per seed. The visual stream uses a \href{https://huggingface.co/Tanneru/Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large}{BEiT-Large expression checkpoint} (revision \texttt{68cbe4de6a93}) and the speech streams use \href{https://huggingface.co/superb/hubert-large-superb-er}{HuBERT-Large SUPERB ER} (\texttt{ef1a2ebfd7cf}) and \href{https://huggingface.co/3loi/SER-Odyssey-Baseline-WavLM-Categorical-Attributes}{Odyssey WavLM} (\texttt{50632bbc8b89}). The latter two use upstream emotion supervision from IEMOCAP \citep{busso} and MSP-Podcast, respectively. The additional video model is \href{https://huggingface.co/cyinen/S2D}{S2D} with DFEW fold 1 weights (revision \texttt{ab5b317a5a52}). The supervised folds have disjoint actors. Upstream speaker overlap remains unknown.
+
+\paragraph{Replication commands.}
+Run the first block in \texttt{analysis} for archived scores. The second uses \texttt{analysis/training} and requires the original manifest and feature caches. Use new output directories.
+\begin{verbatim}
+python -m pip install numpy==2.3.5
+python reproduce.py
+\end{verbatim}
+\begin{verbatim}
+python crema_supervision_group_cv_20261213.py --manifest manifests/crema_d.json \
+  --cache cache --out runs/cv_new
+python crema_aligned_loss_cv_20261213.py --manifest manifests/crema_d.json \
+  --cache cache --folds runs/cv_new/config.json --out runs/weights_new
+\end{verbatim}
+
+\section{Verification of AI-Assisted Work}
+\label{app:ai}
+The following checks cover the data, code and numerical results that Codex helped produce.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \textbf{Vote extraction.} Checks on the Song counts included official rating fields, clip IDs and decoding records.
+\item \textbf{Label interventions.} We verified speaker splits, sorted counts, leaders and archived permutation totals.
+\item \textbf{Evaluation.} Checks on saved predictions covered denominators, loss identities and ranking under calibration.
+\item \textbf{Second study.} Checks included 30 repeated fits, panel totals and exhaustive small-group permutations.
+\end{enumerate}
+We rejected the proposal to exclude low-consensus clips from evaluation because it would change the target population. We retained every clip in full CE. Since earlier model choices drew on test feedback, we report the historical comparison as exploratory.

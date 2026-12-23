@@ -1,0 +1,8 @@
+# Lightweight CPU study and optional extraction
+numpy==1.26.4
+torch==2.10.0
+av==18.0.0
+opencv-python==4.10.0.84
+scipy==1.17.1
+onnxruntime==1.30.0
+openpyxl==3.1.5

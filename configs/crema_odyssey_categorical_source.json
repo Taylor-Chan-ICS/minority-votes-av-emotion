@@ -1,0 +1,13 @@
+{
+  "repository": "3loi/SER-Odyssey-Baseline-WavLM-Categorical-Attributes",
+  "revision": "50632bbc8b89cbaa45077f1404601d9776cfe387",
+  "license": "MIT per card",
+  "training": "MSP-Podcast for Odyssey2024 categorical8class emotion baseline, per source card; target CREMA not listed",
+  "code": "pipeline_utils.py read and archived; inference uses manually implemented local modules and strict state load, no trust_remote_code",
+  "files": {
+    "config.json": "2ba2fc9d21be1788889f7e9f5295cd0af8463f24faebfe2935ae3f1897761b09",
+    "README.md": "68fde7f6e12feb3528572481e5321061df665f0253f0122e3445c2b603777dbc",
+    "pytorch_model.bin": "446f71c92a67b69977c50b065a0e418c37fa20aba1d2e44ecb1190d97f9c0cbb",
+    "pipeline_utils.py": "7a1033b5af29e5607a9213697be04d649464bd05dfa4b669ea6133a3900334e3"
+  }
+}

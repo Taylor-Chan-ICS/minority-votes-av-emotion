@@ -1,0 +1,192 @@
+{
+  "controls": {
+    "reference": {
+      "correct": 885,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8333333333333334,
+      "macro_f1": 0.8175629802112562,
+      "ce": 0.9504841566085815,
+      "brier": 0.10203956067562103,
+      "minority_clips": 974,
+      "minority_ce": 1.1188091039657593
+    },
+    "adamw": {
+      "correct": 883,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8314500941619586,
+      "macro_f1": 0.8153850987535071,
+      "ce": 0.9475206732749939,
+      "brier": 0.10113111138343811,
+      "minority_clips": 974,
+      "minority_ce": 1.1157379150390625
+    },
+    "radam": {
+      "correct": 879,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.827683615819209,
+      "macro_f1": 0.8088790590276457,
+      "ce": 0.9562413096427917,
+      "brier": 0.10355808585882187,
+      "minority_clips": 974,
+      "minority_ce": 1.1232634782791138
+    },
+    "adaptive_minority": {
+      "correct": 874,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8229755178907722,
+      "macro_f1": 0.8047542133162527,
+      "ce": 0.9530673027038574,
+      "brier": 0.1036396324634552,
+      "minority_clips": 974,
+      "minority_ce": 1.1183735132217407
+    },
+    "fixed_minority": {
+      "correct": 875,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8239171374764596,
+      "macro_f1": 0.8069699219847073,
+      "ce": 0.9468107223510742,
+      "brier": 0.10121039301156998,
+      "minority_clips": 974,
+      "minority_ce": 1.1154537200927734
+    },
+    "project_minority": {
+      "correct": 874,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8229755178907722,
+      "macro_f1": 0.8044007008458832,
+      "ce": 0.9593896865844727,
+      "brier": 0.10616191476583481,
+      "minority_clips": 974,
+      "minority_ce": 1.1240146160125732
+    },
+    "scale_minority": {
+      "correct": 881,
+      "n": 1062,
+      "total": 1142,
+      "accuracy": 0.8295668549905838,
+      "macro_f1": 0.8134159500436392,
+      "ce": 0.9461985230445862,
+      "brier": 0.10081376135349274,
+      "minority_clips": 974,
+      "minority_ce": 1.1141754388809204
+    }
+  },
+  "primary": {
+    "correct": 874,
+    "n": 1062,
+    "total": 1142,
+    "accuracy": 0.8229755178907722,
+    "macro_f1": 0.8047542133162527,
+    "ce": 0.9530673027038574,
+    "brier": 0.1036396324634552,
+    "minority_clips": 974,
+    "minority_ce": 1.1183735132217407
+  },
+  "recipes": {
+    "adamw": {
+      "recipe": "adamw",
+      "epoch": 3,
+      "blend": 0.2,
+      "metrics": {
+        "correct": 928,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.852157943067034,
+        "macro_f1": 0.8365878643876782,
+        "ce": 0.9520851969718933,
+        "brier": 0.09913110733032227,
+        "minority_clips": 982,
+        "minority_ce": 1.1264292001724243
+      }
+    },
+    "radam": {
+      "recipe": "radam",
+      "epoch": 6,
+      "blend": 0.65,
+      "metrics": {
+        "correct": 931,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.8549127640036731,
+        "macro_f1": 0.8386503475517532,
+        "ce": 0.9608468413352966,
+        "brier": 0.10066331177949905,
+        "minority_clips": 982,
+        "minority_ce": 1.133471131324768
+      }
+    },
+    "fixed_minority": {
+      "recipe": "fixed_minority",
+      "epoch": 3,
+      "blend": 0.65,
+      "metrics": {
+        "correct": 930,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.8539944903581267,
+        "macro_f1": 0.8332665445378263,
+        "ce": 0.9470310807228088,
+        "brier": 0.09617674350738525,
+        "minority_clips": 982,
+        "minority_ce": 1.1187732219696045
+      }
+    },
+    "adaptive_minority": {
+      "recipe": "adaptive_minority",
+      "epoch": 4,
+      "blend": 1.0,
+      "metrics": {
+        "correct": 931,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.8549127640036731,
+        "macro_f1": 0.8357602430114636,
+        "ce": 0.9539840817451477,
+        "brier": 0.09871615469455719,
+        "minority_clips": 982,
+        "minority_ce": 1.1207886934280396
+      }
+    },
+    "project_minority": {
+      "recipe": "project_minority",
+      "epoch": 6,
+      "blend": 1.0,
+      "metrics": {
+        "correct": 931,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.8549127640036731,
+        "macro_f1": 0.8389281582640439,
+        "ce": 0.9596956968307495,
+        "brier": 0.10032428801059723,
+        "minority_clips": 982,
+        "minority_ce": 1.130638837814331
+      }
+    },
+    "scale_minority": {
+      "recipe": "scale_minority",
+      "epoch": 3,
+      "blend": 0.4,
+      "metrics": {
+        "correct": 929,
+        "n": 1089,
+        "total": 1147,
+        "accuracy": 0.8530762167125804,
+        "macro_f1": 0.8372571728106258,
+        "ce": 0.9472806453704834,
+        "brier": 0.09684848040342331,
+        "minority_clips": 982,
+        "minority_ce": 1.1199852228164673
+      }
+    }
+  },
+  "lock_sha256": "615bbe247dbdc166ae4403de6753e623f9815ad3d576dee00cd74f0238754990",
+  "split": "historical exploratory; every ablation independently locked on validation"
+}

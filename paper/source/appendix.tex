@@ -1,0 +1,67 @@
+\section{Experimental Specifications}
+\label{app:controls}
+\subsection{Seven Training Targets on the Historical Split}
+With $e_w$ the anchor's one-hot vector and $u$ uniform, hard labels use $e_w$ and smoothed labels use $0.9e_w+0.1u$. Class means average training $q$ with the same anchor. Matched uniform retains $q_w$ and spreads the remaining mass equally over the other five categories. The matched prior uses the leave-one-out mean of $q^-$ among examples with the same anchor and positive minority mass. It falls back to matched uniform if no other example qualifies. The three main arms use the same definitions in the four-fold analysis.
+
+\begin{table}[H]
+\centering
+\caption{Historical nine-epoch fits. Validation CE covers 1,147 clips. Test CE and Brier cover 1,142 clips, conditional CE covers 894 and accuracy covers 1,062.}
+\label{tab:seven}
+\begin{tabular*}{.93\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Training target & Val. CE & Test CE & Brier & Test $\mc$ & Top-1 (\%)\\
+\midrule
+Hard leader & 1.32514 & 1.33347 & 0.20738 & 1.49481 & 77.78\\
+Uniform smoothing & 1.11355 & 1.12807 & 0.16203 & 1.44044 & 77.78\\
+Class mean & 0.99218 & 1.02393 & 0.13131 & 1.21157 & 76.84\\
+Matched uniform & 1.06134 & 1.07558 & 0.12911 & 1.47047 & 79.19\\
+Matched prior & 0.98150 & 1.00142 & 0.12023 & 1.20667 & 78.81\\
+Matched permutation & 0.96666 & 0.98694 & 0.11584 & 1.19792 & 78.34\\
+Observed votes & 0.94755 & 0.96497 & 0.11119 & 1.16108 & 79.28\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Alternative Gradient and Optimizer Updates}
+\label{app:optim}
+Let $a$ and $b$ be gradients of the anchor and weighted minority terms in Eq.~\eqref{eq:weighted}. Following the idea of gradient surgery \citep{pcgrad}, we test a one-sided projection. When $a^\top b<0$, set $b'=b-(a^\top b/\|a\|^2)a$ and update with $a+b'$. Otherwise use $a+b$. A norm control keeps the direction of $b$ and scales it to $\|b'\|$, with zero gradients left unchanged. This compares rotating the minority update with merely reducing its length.
+
+On a separate family of residual models, projection gives historical CE 0.95939 versus 0.94620 for the norm control. The projection selects epoch 6 with mixture weight 1.00, and the norm control selects epoch 3 with weight 0.40. AdamW and RAdam \citep{radam} give 0.94752 and 0.95624. The latter two configurations select epochs 3 and 6 and mixture weights 0.20 and 0.65 respectively. Selection differs across arms, so these are comparisons of end-to-end training recipes.
+
+\subsection{Dynamic Reference and Modality Routing}
+\label{app:router}
+The reference adds a centered logit correction of strength 0.25 to a previously developed facial and speech predictor. It maps each pooled stream to 48 dimensions and averages projected S2D features across windows. A 96-unit head with 0.25 dropout predicts the correction. For a unique winner the training target is $0.7q+0.3e_w$, and for ties it is $q$. The quadratic penalty coefficient is 0.015. The upstream predictor uses out-of-fold training predictions, a separate validation run and a refit on 77 actors for the historical test.
+
+The routing branch concatenates the two speech features and augments the static visual input with the S2D window mean and mean absolute lag-two differences. Each modality is projected to 112 dimensions. With audio and visual embeddings $a,v$, the joint representation is $h=[a,v,|a-v|]$. Three heads give $p_A,p_V,p_J$. A 32-unit gate uses $[h,p_A,p_V]$ to produce weights $r$ for the three distributions. Let $q_A,q_V$ be the observed audio-only and visual-only distributions and $D_b=\|q_b-q\|_1/2$ for $b\in\{A,V\}$. At inference the gate uses only model features and predictions. During training its target and the objective are
+\begin{align}
+ r^*&=\sm\left(5[-D_A,-D_V,\min(D_A,D_V)-0.35]\right),\\
+ L&=\CE\left(q,\sum_b r_bp_b\right)
+ +0.175\big[\CE(q_A,p_A)+\CE(q_V,p_V)\big]+0.25\CE(r^*,r).
+\end{align}
+The learned gate without vote supervision drops the last term. Equal mixing also fixes $r_b=1/3$. Training uses AdamW, learning rate 0.001, weight decay 0.03 and batches of 128. Validation chooses epoch two and mixture weight 0.25 from $\{0.25,0.5\}$ in all three arms. Temperature scaling maps the resulting mixture $p$ to $p_k^{1/T}/\sum_j p_j^{1/T}$.
+
+\clearpage
+\section{Transfer and Evaluation Populations}
+\subsection{Direct Transfer and Its Denominators}
+\label{app:direct}
+We project both distributions onto shared labels and renormalize. Top-1 requires the original unique target leader to survive projection. Full CE requires one surviving vote. Conditional CE uses Eq.~\eqref{eq:mce} after projection. This excludes 28.58\% of Speech votes and 15.24\% of Song votes, changing the evaluation population relative to supervised adaptation.
+
+\begin{table}[H]
+\centering
+\caption{Direct application of the frozen nine-epoch classifiers. All arms receive the same projected examples within each column. Speech shares six labels, Song shares five. The final row lists denominators.}
+\label{tab:direct}
+\begin{tabular*}{.86\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Speech}&\multicolumn{3}{c}{Song follow-up}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Source training & Hits & CE & $\mc$ & Hits & CE & $\mc$\\
+\midrule
+\prior & 144 & 0.8656 & 1.2726 & 53 & 0.9136 & 1.2365\\
+\shuf & 152 & 0.7947 & 1.2415 & 58 & 0.8215 & 1.1896\\
+\real & 145 & 0.8079 & 1.2608 & 61 & 0.8135 & 1.0893\\
+\midrule
+Clips & 171 & 223 & 100 & 73 & 83 & 51\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\input{replication}

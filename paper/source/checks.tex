@@ -1,0 +1,45 @@
+\section{Identities and Sensitivity Checks}
+\label{app:checks}
+\paragraph{Permutation.}
+For a focal member with label vector $v$, exactly $n_{gv}$ of the $N_g$ possible donors give it an identical target. Averaging this probability over all members yields the complement of Eq.~\eqref{eq:change}. Under uniform permutation each member has expected target $\bar q_g$. Since $\CE(q_i,\sm z_i)=\log\sum_k\exp(z_{ik})-q_i^\top z_i$, subtracting the original loss gives the mean of $(q_i-\bar q_g)^\top z_i$. Subtracting $\bar z_g$ inside the inner product leaves this mean unchanged because $\sum_{i\in g}(q_i-\bar q_g)=0$. This proves Eq.~\eqref{eq:cov}. The identity also explains why matching only the leading share and distributing the rest uniformly is a different control.
+
+\begin{table}[H]
+\centering
+\caption{Changes in training targets. Each seed sets the training order, initialization and corresponding permutation. No set of leading labels changes. Expected values count targets after averaging over all uniform permutations.}
+\begin{tabular*}{.87\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Held-out fold & Training clips & Groups & Expected & Seed 13 & Seed 37 & Seed 71\\
+\midrule
+1 & 4,668 & 525 & 2,410.0 & 2,409 & 2,399 & 2,400\\
+2 & 4,741 & 513 & 2,479.6 & 2,492 & 2,452 & 2,445\\
+3 & 4,740 & 517 & 2,459.9 & 2,454 & 2,466 & 2,473\\
+4 & 4,739 & 517 & 2,435.1 & 2,455 & 2,456 & 2,436\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Exact split-panel score.}
+For the first panel's count vector $a$, with $h_i=\lfloor n_i/2\rfloor$, define
+\[
+ P_i(a)=\frac{\prod_k \binom{c_{ik}}{a_k}}{\binom{n_i}{h_i}},
+ \qquad 0\le a_k\le c_{ik},\qquad \sum_k a_k=h_i .
+\]
+Let $\mathcal A_i$ contain the splits with unique first-panel leader $w(a)$ for which $c_i-a$ has mass outside $w(a)$. Write $R_w$ for deleting coordinate $w$ and normalizing. For a uniformly drawn clip and random split, conditional on eligibility, the score is
+\[
+ \frac{\sum_i\sum_{a\in\mathcal A_i}P_i(a)\,
+ \CE\left(R_{w(a)}(c_i-a),R_{w(a)}(p_i)\right)}
+ {\sum_i\sum_{a\in\mathcal A_i}P_i(a)}.
+\]
+For each actor bootstrap draw we recompute the ratio from resampled sums. The existing 60,709 development votes were reconstructed from individual records and matched to official counts with zero duplicate valid viewer--clip pairs. Sampling disjoint responses within a clip is thus equivalent to partitioning its observed viewers. A viewer may appear on multiple clips.
+
+\paragraph{Decomposition at unit weight.}
+Write $p_k=(1-p_w)p_k^-$ and $q_k=dq_k^-$ for $k\ne w$. Substituting into CE yields Eq.~\eqref{eq:weighted} with $\beta=1$. On all 6,296 clips the original minus shuffled difference in full CE is $-0.01858$. The anchor term contributes $-0.01084$ and the mass-weighted conditional term $-0.00774$. These numbers include ties under the fixed anchor convention. The separate score in Eq.~\eqref{eq:mce} omits ties and gives each qualifying clip equal weight.
+
+\paragraph{Retrospective temperature bound.}
+\label{app:temp}
+For each cell $C$ let $s_{ik}=\log p_{ik}^{-}$ and $\lambda=1/T$. Its mean loss is
+\[
+ f_C(\lambda)=|C|^{-1}\sum_{i\in C}
+ \left(\log\sum_{k\ne w_i}\exp(\lambda s_{ik})-\lambda\sum_{k\ne w_i}q_{ik}^{-}s_{ik}\right).
+\]
+The second derivative is the mean variance of $s_i$ under $\sm(\lambda s_i)$, hence nonnegative. In every cell the derivative is negative at 0 and positive at 10. We bisect 55 times. A single fitted temperature gives conditional losses of 1.20750 (\shuf{}) and 1.17878 (\real{}). Fitting separate temperatures in the 24 fold-by-leader cells, each with at least 83 clips, gives 1.20090 and 1.16888. The comparison uses the evaluation labels twice by design. It bounds the in-sample gain attainable by this family of rescalings.

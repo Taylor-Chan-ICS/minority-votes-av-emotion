@@ -1,0 +1,17 @@
+\subsection{Target Variation under Matched Permutations}
+A permutation may return a clip to itself or assign another clip with exactly the same count vector. If vector $v$ occurs $n_{gv}$ times in a group of size $N_g$, the expected fraction of changed targets in that group is
+\begin{equation}
+  1-\sum_v(n_{gv}/N_g)^2 .
+  \label{eq:change}
+\end{equation}
+Across the 12 fold--seed combinations, 51.77\% of training assignments changed (Appendix~\ref{app:checks}). We retain all assignments in the analysis because each update affects the shared model.
+
+\paragraph{Expected loss under shuffling.}
+For fixed logits $z_i$, let $J$ be the mean CE over $N$ training clips, and $\bar q_g,\bar z_g$ the group means. The difference between expected shuffled loss and paired loss is
+\begin{equation}
+\mathbb E_\pi J_\pi-J =
+\frac{1}{N}\sum_g\sum_{i\in g}
+ (q_i-\bar q_g)^\top(z_i-\bar z_g).
+\label{eq:cov}
+\end{equation}
+The softmax log normalizer cancels. Each coordinate of a leading label is constant within a group, so only the remaining coordinates contribute. The right side vanishes when predictions are constant within each group. We use this identity to analyze fixed predictions in Section~\ref{sec:assign}.

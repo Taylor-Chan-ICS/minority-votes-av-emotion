@@ -1,0 +1,68 @@
+\begin{figure*}[t]
+\centering\input{plots/heat}
+\caption{\textbf{Observed and predicted distributions over alternative emotions.} For each leading emotion, we average the conditional distributions of viewers (A) and the primary \real{} model (B) after removing that emotion from each clip. Rows contain 724, 861, 829, 633, 1,491 and 468 clips, respectively. The diagonal is excluded. Both panels use the same color scale, saturated at 60\%.}
+\label{fig:heat}
+\end{figure*}
+\subsection{Loss Weighting and Optimization}
+\label{sec:extensions}
+
+We apply the chain rule to weight the two parts of CE separately,
+\begin{equation}
+ \ell_i(\beta_i)=
+ \mathrm{BCE}(q_{iw_i},p_{iw_i})
+ +\beta_i d_i\,\CE(q_i^-,p_i^-).
+ \label{eq:weighted}
+\end{equation}
+The first term scores the leading share. The second vanishes for unanimous clips. Unit weight recovers full CE. We compare $\beta_i=2$ with a rule that assigns more weight to clips with more minority votes,
+\begin{equation}
+ g_i=\frac{m_i}{m_i+2},\qquad
+ \beta_i=\frac{2g_i}{\bar g_d},\qquad
+ \bar g_d=\frac{\sum_{j\in T}d_jg_j}{\sum_{j\in T}d_j},
+\end{equation}
+Both weighted rules satisfy $\sum_{i\in T} d_i\beta_i=2\sum_{i\in T}d_i$ on training fold $T$, matching the total weight.
+
+\begin{table}[t]
+\centering
+\caption{Loss weights on the same folds, seeds and optimizer. Top-1 and exact top-2 set accuracy are percentages.}
+\label{tab:weight}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Weight & \cehead & \fullhead & \topone & \toptwo\\
+\midrule
+Unit & 1.1788 & 0.9524 & \textbf{82.03} & 58.94\\
+Fixed & 1.1753 & 0.9518 & 81.78 & \textbf{59.07}\\
+Count-dependent & \textbf{1.1745} & 0.9518 & 81.77 & 58.99\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Doubling the weight on alternatives reduces conditional CE by 0.00354 nats and costs 0.25 percentage points of top-1 accuracy (Table~\ref{tab:weight}). Varying the weight by vote count changes conditional CE by a further $-0.00083$ $[-0.00366,0.00201]$. We use unit weight and AdamW with gradient clipping in the main experiment. Appendix~\ref{app:optim} compares gradient projection, norm matching and RAdam.
+
+
+
+\subsection{Fusion and Calibration on the Historical Split}
+We blend a dynamic S2D reference \citep{s2d} with audio, visual and joint predictions under three gating rules (Appendix~\ref{app:router}). Validation selects 75\% reference and 25\% vote-supervised predictions (86.04\% top-1). On the historical test, the blend fixes six errors and adds six, tying the reference at 83.71\%.
+
+\begin{table}[t]
+\centering
+\caption{Exploratory results on the historical CREMA-D split. Each gate is blended with the dynamic reference. The last row calibrates the vote-supervised blend. Top-1 is a percentage.}
+\label{tab:router}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & \cehead & \fullhead & Brier$\downarrow$ & \topone\\
+\midrule
+Dynamic reference & 1.1243 & 0.9524 & 0.1025 & 83.71\\
+Equal weights & 1.1158 & 0.9277 & 0.0939 & 83.62\\
+Learned gate & 1.1076 & 0.9274 & 0.0944 & 83.62\\
+Vote-supervised & 1.1093 & 0.9281 & 0.0947 & 83.71\\
+Calibrated & 1.1040 & 0.9199 & 0.0910 & 83.71\\
+\midrule
+Clips & 894 & 1,142 & 1,142 & 1,062\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The blends differ by less than 0.0007 in full CE (Table~\ref{tab:router}). Temperature scaling \citep{guo} lowers the selected blend's CE by 0.0082 at $T=1.10$, while mean absolute error in total minority mass rises from 0.1551 to 0.1586.
+

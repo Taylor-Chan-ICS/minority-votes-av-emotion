@@ -1,0 +1,59 @@
+\section{Method}
+\label{sec:method}
+\subsection{Training Targets and Controls}
+Let $x_i$ denote the audio and video of clip $i$, $c_i$ its vector of $K$ vote counts and $q_i=c_i/n_i$ the empirical distribution of its $n_i$ votes. Write $W_i=\arg\max_k c_{ik}$ for the set of leading labels. A unique leader $w_i$ can have less than half the votes. We call all votes outside this category \emph{minority votes}. We use the first maximizer in a fixed class order when training requires a single anchor.
+
+\real{} uses the original $(x_i,q_i)$ pairs. For \shuf{}, we form groups within the training fold using the key
+\begin{equation}
+ G_i=\big(W_i,\operatorname{sort}(c_i)\big).
+ \label{eq:group}
+\end{equation}
+Within each group $g$ we draw a uniform permutation $\pi_g$ and assign $q_{\pi_g(i)}$ to $x_i$ throughout training. The vote total, full set of leaders, margin, sorted probabilities and entropy of each clip are invariant. Since we move intact vectors, each group's aggregate vote counts and class frequencies are also invariant. Training includes clips with ties and unanimous votes.
+
+\prior{} preserves the leading share of each example and allocates its remaining mass according to the average normalized alternatives of other training examples with the same anchor. This control captures recurring confusions between categories. Appendix~\ref{app:controls} defines four additional baselines.
+
+\begin{algorithm}[t]
+\caption{Primary model with actor-disjoint folds}
+\label{alg:cv}
+\begin{algorithmic}[1]
+\FOR{each held-out set of actors $F$}
+\STATE Fit feature statistics on actors outside $F$.
+\STATE Group their vote vectors by Eq.~\eqref{eq:group}.
+\FOR{each seed $s\in\{13,37,71\}$}
+\STATE Permute vectors once within each group.
+\STATE Verify sorted counts, leaders and group totals.
+\FOR{each of \real{}, \shuf{}, \prior{}}
+\STATE Reset initialization and batch order to $s$.
+\STATE Train the fusion head for nine epochs.
+\STATE Save logits for the actors in $F$.
+\ENDFOR
+\ENDFOR
+\STATE Average logits over seeds within each arm.
+\ENDFOR
+\STATE Score the pooled predictions against original votes.
+\end{algorithmic}
+\end{algorithm}
+
+\input{diagnostics}
+\subsection{Audiovisual Model and Optimization}
+\label{sec:model}
+We use feature-level fusion \citep{baltrusaitis} with three frozen encoders. We average eight windows per clip for BEiT-Large face features \citep{beit} and two speech representations, HuBERT SUPERB \citep{hubert} and Odyssey WavLM \citep{wavlm}. This design keeps temporal pooling fixed across label interventions. Cross-modal attention instead learns temporal alignments \citep{tsai}. Training-fold standardization precedes a separate linear projection, layer normalization and GELU for each stream. Each projection has width 32. The fusion head concatenates these vectors with the uniform six-class distribution $u$ and $\log u$. The constants preserve the input format of the residual classifier.
+
+A 64-unit projection with the same normalization and activation, dropout 0.2 and a zero-initialized output layer produces a centered six-dimensional residual $\delta_i$. We predict $p_i=\sm(\log u+\delta_i)$. For assigned targets $t_i$, the loss on a batch $B$ is
+\begin{equation}
+ \frac{1}{|B|}\sum_{i\in B}
+ \left[\CE(t_i,p_i)+\frac{0.0125}{K}\|\delta_i\|_2^2\right].
+ \label{eq:loss}
+\end{equation}
+Here $\CE(q,p)=-\sum_k q_k\log p_k$ uses natural logs. We clip standardized features at $\pm 8$. All three arms use AdamW \citep{adamw} with learning rate 0.0015, weight decay 0.02, batch size 128 and gradient norm clipping at 1. We average final residuals across seeds before applying softmax (Figure~\ref{fig:epochs}).
+
+\subsection{Evaluation Metrics}
+\label{sec:score}
+Let $d_i=1-q_{iw_i}$, $m_i=n_id_i$, and let $q_i^-$ and $p_i^-$ denote the two distributions after removing the \emph{observed} leader and renormalizing the remaining coordinates. On $\mathcal E=\{i:|W_i|=1,\ m_i>0\}$, our main score is
+\begin{equation}
+ \mc = \frac{1}{|\mathcal E|}\sum_{i\in\mathcal E}\CE(q_i^-,p_i^-).
+ \label{eq:mce}
+\end{equation}
+Each eligible clip has equal weight. At evaluation, we remove the observed leader from both distributions. The resulting score depends only on the relative probabilities of the alternatives.
+
+We measure top-1 accuracy on clips with a unique leader. For clips with distinct first and second ranks, we score exact recovery of the unordered top-two set, the category at rank two, and the highest-ranked prediction after removing the observed leader. We call these metrics top-2 set accuracy, second-rank accuracy and conditional runner-up accuracy. All clips contribute to full CE and the squared error $\|q_i-p_i\|_2^2$ (Brier score against the empirical distribution) \citep{brier,gneg}.

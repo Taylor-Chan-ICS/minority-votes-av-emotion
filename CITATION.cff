@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying working paper when referring to this research."
+title: "Learning from Minority Votes in Audiovisual Emotion Recognition"
+authors:
+  - family-names: Chen
+    given-names: Feihan
+    affiliation: "School of Agricultural Economics and Rural Development, Renmin University of China"
+  - family-names: Weng
+    given-names: Minqi
+    affiliation: "School of Agricultural Economics and Rural Development, Renmin University of China"
+repository-code: "https://github.com/Taylor-Chan-ICS/minority-votes-av-emotion"
+preferred-citation:
+  type: unpublished
+  title: "Learning from Minority Votes in Audiovisual Emotion Recognition"
+  authors:
+    - family-names: Chen
+      given-names: Feihan
+    - family-names: Weng
+      given-names: Minqi
+  year: 2026
+  notes: "Working paper, Renmin University of China"
+  url: "https://github.com/Taylor-Chan-ICS/minority-votes-av-emotion"

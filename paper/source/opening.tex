@@ -1,0 +1,31 @@
+\begin{abstract}
+When viewers disagree about an actor's expression, can an audiovisual model learn which alternative emotions they perceive? We test this by shuffling vote distributions among training clips with the same leading emotions and sorted vote counts. On 5,006 CREMA-D clips from held-out actors, preserving the original pairing reduces cross-entropy over alternative emotions from 1.2118 to 1.1788 nats. On 3,894 clips with unambiguous first and second ranks, it improves exact recovery of the top two emotions by 2.05 percentage points. In a lightweight model, training on each group's mean distribution closes 54\% of the gap between shuffled and original votes. The choice of control thus changes how much of the gain we attribute to knowing which alternatives viewers chose for each clip.
+\end{abstract}
+
+\section{Introduction}
+Two actors in CREMA-D read the same line with instructions to sound sad \citep{cao}. Six of ten viewers describe each performance as \emph{neutral}. Of the four remaining viewers, three choose \emph{fear} for one performance and three choose \emph{sadness} for the other (Figure~\ref{fig:design}). An editor looking for a take that conveys sadness has a reason to prefer the second. The leading label, vote margin and entropy are identical.
+
+Can a model learn this distinction from the sound and image of a performance? A hard label discards the alternatives. A full vote distribution preserves them, along with the degree of agreement and recurring confusions between emotions. Comparing the two targets changes all three sources of information at once. This makes it difficult to determine whether the model learns anything specific to a recording from the minority votes.
+
+Our experiment holds the vote split fixed and varies which clip receives each vote vector. A matched shuffle preserves how often each emotion occurs in a group of clips with identical leading categories and sorted counts. It can assign a clip an alternative that none of its viewers chose. A second control assigns every clip the group's mean distribution. These controls have the same expected cross-entropy at fixed model parameters. Training on them produces different predictors.
+
+We make three contributions.
+\begin{itemize}
+\item We introduce a matched comparison that separates the identity of minority responses from the amount of disagreement. We derive its relation to the covariance between votes and model logits.
+\item We measure the effect on held-out actors using conditional cross-entropy and recovery of the top two emotions. A two-clip test checks whether models can assign distinct response profiles to performances of the same line.
+\item We compare shuffled and mean targets under two training rules and partition viewers independently of actors. These experiments identify which gains persist when the control or the audience changes.
+\end{itemize}
+
+\input{design}
+\section{Related Work}
+\paragraph{Modeling human disagreement.}
+Models of observer error estimate a latent label and individual response tendencies \citep{dawid,rodrigues}. Label distribution learning predicts a distribution directly \citep{geng}. For subjective tasks, disagreement can reveal systematic differences in interpretation \citep{uma,plank,zhang25bx}. We study the distribution of audience judgments. The distinction between an observer's judgment and a speaker's internal state is particularly important for facial expressions \citep{barrett}.
+
+\paragraph{Learning from soft labels.}
+\citet{peterson} compare image-specific distributions with class-level penalties. Class averages and uniform smoothing \citep{szegedy,muller} change the concentration of the targets. In facial expression recognition, \citet{barsoum} compare majority voting, probabilistic label drawing and distributional training. \citet{zhao} use label distributions to train a lightweight model. Two recent preprints study changes in the leading category \citep{pavlovic} and label sampling under a global shuffle \citep{gheibi}. Our permutation preserves the complete set of leaders and every sorted count.
+
+\paragraph{Evaluating label distributions.}
+\citet{jeong23a} estimate the two most plausible answers and a confusion probability from crowd responses. We predict the response distribution for a new clip from its media alone. We report both the identity and the probabilities of alternatives, since small distributional changes can affect rankings \citep{li25cx}. Auxiliary prediction tasks provide another way to exploit soft labels \citep{fornaciari,wu25p}. Our loss decomposition assigns separate weights to the leading share and the allocation of the remaining mass.
+
+\paragraph{Disagreement in emotion recognition.}
+Prior work models time-varying disagreement \citep{atcheson}, continuous uncertainty \citep{prabhu}, and ambiguous categorical labels \citep{fujioka,omidi}. Modality-specific votes provide additional supervision \citep{shi}. We hold the presentation condition fixed in the main experiment and use those votes in a separate fusion study. Open-vocabulary recognition expands the set of emotions a model can express \citep{lian25b}. Here the alternatives come from each corpus's response vocabulary.

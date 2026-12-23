@@ -1,0 +1,46 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,line width=.56pt,inner sep=0pt,>=Stealth]
+\def\header#1#2{\node[anchor=west,text=ink,font=\sffamily\small\bfseries] at (#1,4.44) {#2};}
+\header{0}{A\quad Viewer votes}
+\header{7.60}{B\quad Target shares (\%) for actor 1026}
+\draw[ink!42] (7.22,1.87)--(7.22,4.58);
+\node[anchor=west,text=graphite] at (0,3.94) {Both actors were asked to sound sad};
+\foreach \actor/\y/\f in {1066/3.26/9,1026/2.62/7}{
+ \node[anchor=west] at (0,\y) {Actor \actor\hspace{1pt}};
+ \foreach \i in {1,...,10}{
+  \pgfmathsetmacro{\x}{1.47+.524*\i}
+  \def\col{ink}\def\lab{N}
+  \ifnum\i>6 \def\col{teal}\def\lab{F}\fi
+  \ifnum\i>\f \def\col{rust}\def\lab{S}\fi
+  \fill[\col] (\x-.238,\y-.228) rectangle (\x+.238,\y+.228);
+  \node[text=white,font=\sffamily\footnotesize\bfseries] at (\x,\y){\lab};
+ }}
+\node[anchor=west] at (0,1.98) {\textcolor{ink}{\textbf{N} Neutral}\qquad\textcolor{teal}{\textbf{F} Fear}\qquad\textcolor{rust}{\textbf{S} Sadness}};
+\foreach \x/\col/\name in {9.36/ink/Neutral,11.31/teal/Fear,12.83/rust/Sadness,14.85/orange!26/Other}{
+ \fill[\col] (\x,3.83) rectangle (\x+.21,4.04);
+ \node[anchor=west] at (\x+.30,3.94) {\name};}
+\foreach \y/\name/\f/\s/\fl/\sl in {3.26/Paired/10/30/10/30,2.62/Shuffled/30/10/30/10,1.98/Mean/12.1875/17.8125/12.2/17.8}{
+ \node[anchor=west] at (7.60,\y) {\name};
+ \foreach \start/\len/\col/\lab in {0/60/ink/60,60/\f/teal/\fl,{60+\f}/\s/rust/\sl}{
+  \fill[\col] ({9.36+.069*(\start)},\y-.224) rectangle ({9.36+.069*(\start+\len)},\y+.224);
+  \node[text=white] at ({9.36+.069*(\start+.5*\len)},\y) {\lab};}}
+\fill[orange!26] (15.57,1.756) rectangle (16.26,2.204);
+\node at (15.915,1.98) {10};
+\draw[ink!42] (0,1.51)--(16.26,1.51);
+\node[anchor=west,text=ink,font=\sffamily\small\bfseries] at (0,.78) {C\quad Model};
+\tikzset{box/.style={draw=ink!45,rounded corners=1.5pt,minimum height=.87cm,align=center,inner xsep=4pt},
+flow/.style={->,line width=.55pt,draw=ink!80}}
+\node[box,minimum width=3.55cm] (x) at (4.34,.78) {BEiT (face)\\HuBERT, WavLM (audio)};
+\node[box,minimum width=2.38cm,fill=light] (z) at (7.95,.78) {Projections\\$3\times32$ units};
+\node[box,minimum width=1.94cm,fill=light] (h) at (10.85,.78) {Fusion layer\\64 units};
+\node[box,minimum width=2.02cm] (p) at (13.48,.78) {Six emotion\\probabilities};
+\node[box,minimum width=1.12cm,fill=white] (l) at (15.70,.78) {Loss};
+\draw[flow] (x)--(z);\draw[flow] (z)--(h);\draw[flow] (h)--(p);\draw[flow] (p)--(l);
+\node[anchor=north,text=graphite] at (4.34,.23) {Frozen encoders};
+\node[anchor=north,text=teal] at (9.53,.23) {Trainable network};
+\node[anchor=north,text=graphite] at (14.95,.23) {Targets used in training};
+\end{tikzpicture}
+\caption{\textbf{Matched vote distributions and training targets.} A. Two actors read the same line. Each square represents one judgment. B. Target shares (\%) for actor 1026 in fold 2 of the lightweight study (shuffle seed 101). The mean pools 32 matched training clips. \emph{Other} combines anger, disgust and happiness. C. The primary model predicts from audio and video alone.}
+\label{fig:design}
+\end{figure*}

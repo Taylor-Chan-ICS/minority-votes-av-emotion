@@ -1,0 +1,8 @@
+# Install the matching CUDA build of PyTorch for GPU extraction.
+torch==2.8.0
+numpy>=1.26,<3
+# Optional for feature extraction from source recordings
+transformers>=4.45,<5
+pillow
+av
+opencv-python

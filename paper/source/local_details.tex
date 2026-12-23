@@ -1,0 +1,139 @@
+\section{Mechanisms and Replication with a Second Representation}
+\label{app:align}
+\subsection{A Fixed-Prediction Decomposition}
+For eligible clips in each evaluation fold let $Q_g$ and $Z_g$ have rows equal to $q_i^-$ and $\log p_i^-$, respectively, each centered by subtracting its column means within group $g$. All rows share an excluded class. Over $N=5{,}006$ eligible clips, the alignment $A$ and variance under independent uniform permutations of the evaluation votes within groups satisfy
+\[
+ A=\mathbb{E}_\pi R_\pi-R=\frac{1}{N}\sum_g \operatorname{tr}(Z_g^\top Q_g),
+ \qquad
+ \operatorname{Var}_\pi R_\pi=\frac{1}{N^2}
+ \sum_{g:N_g>1}\frac{\|Z_g Q_g^\top\|_F^2}{N_g-1}.
+\]
+To see the variance identity, form $H=Z_gQ_g^\top$. Centering makes each row sum and column sum zero. In the second moment of $\sum_i H_{i,\pi(i)}$, the diagonal terms sum to $\|H\|_F^2/N_g$. The off-diagonal terms sum to $\|H\|_F^2/[N_g(N_g-1)]$ because, for fixed $i,j$, the sum excluding row $i$ and column $j$ is $H_{ij}$. Groups are independent by construction. This calculation varies the evaluation assignment at fixed predictions. Its standard deviation quantifies variation over label assignments. We verified the identity by exhaustive enumeration for group sizes two through seven.
+
+\begin{table}[H]
+\centering
+\caption{Post hoc decomposition in nats. $B$ uses within-fold means of the evaluation alternatives, including the focal clip. $R=B-A$ uses their actual assignment. SD refers to the evaluation permutation. The last column adds both sentence and acting instruction to the matching key, with 1,910 clips in nonsingleton groups instead of 4,604. All rows retain the same denominator of 5,006.}
+\label{tab:alignment}
+\begin{tabular*}{.94\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Representation & Training & $R$ & $B$ & $A$ & SD & $A$, stricter key\\
+\midrule
+\input alignedrows.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Positive logit scaling changes $A$ proportionally without affecting ranks. For the lightweight model, switching from soft training to sampling on the original targets reduces $R$ by 0.01735. Both $B$ and $A$ fall, by 0.03695 and 0.01960, respectively. Table~\ref{tab:match} uses only other donors and discards singletons, so its magnitudes differ.
+
+\paragraph{Two-clip assignment.}
+The 989 informative pairs span 1,189 clips, 77 actors and 449 groups. The four folds contribute 280, 251, 237 and 221 pairs. No clip enters more than six pairs. Ties earn half credit. Weighting groups equally gives 68.72\% for the primary paired model and 65.56\% for the shuffled control. Omitting each actor's incident pairs in turn gives gaps of 0.74 to 2.20 points under equal pair weights. The light model recovers 624 assignments versus 619 for mean training. With sampling the counts are 627 and 618. These sensitivity checks retain the fitted models and do not assume independent pairs.
+
+\subsection{Crossed Model and Permutation Seeds}
+\begin{table}[H]
+\centering
+\caption{Conditional CE differences by seed. Each entry subtracts the control from the paired score. Only the last column uses sampled training. Ensembles average logits before applying softmax.}
+\begin{tabular*}{.92\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model seed & Shuffle 101 & Shuffle 202 & Shuffle 303 & Group mean & Sampled mean\\
+\midrule
+13 & $-0.00926$ & $-0.01441$ & $-0.01695$ & $+0.00354$ & $-0.00523$\\
+37 & $-0.00584$ & $-0.00429$ & $-0.00602$ & $+0.00048$ & $-0.00461$\\
+71 & $-0.01916$ & $-0.01860$ & $-0.02264$ & $-0.00439$ & $-0.01261$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Paired minus mean differences by fold were $-0.00386,-0.02365,-0.01036,+0.00937$ with soft labels and $-0.01230,-0.02665,-0.01035,-0.00882$ with sampling.
+
+\clearpage
+\section{Training and Evaluation Across Viewer Panels}
+\label{app:panel}
+\paragraph{Training and scoring with disjoint groups.}
+After excluding responses with recorded delays over ten seconds, we reconciled all 60,709 valid audiovisual responses with the development counts. We split distinct participant identifiers globally by a seeded permutation (20261219). Panel A contains 1,222 participants and 30,335 votes. Panel B contains 1,221 participants and 30,374 votes. Both panels cover all clips. Within each training fold, we form the groups in Eq.~\eqref{eq:group} anew using only votes from the training panel. The mean target is computed within that fold and panel. Scoring A-trained models on B yields 3,512 eligible clips and a difference of $+0.00660$ nats. The reverse direction has 3,500 eligible clips and a difference of $+0.00342$. We pool both by actor. An actor's records in both directions travel together in every bootstrap draw.
+
+\paragraph{Fixing the scoring labels.}
+We hold predictions fixed and score the A-trained models on A and the B-trained models on B. Under this pairing, a participant may have rated both training and held-out actors. For an additional equal-count comparison, set $k_i=\min(n_{iA},n_{iB})$. Within each scoring panel we integrate over all size-$k_i$ subsamples using multivariate hypergeometric weights. Each subsample supplies its own leader and remaining votes. We divide expected eligible loss by expected eligibility, giving an effective total of 5,478.31 across the two directions. These are post hoc comparisons.
+
+\begin{table}[H]
+\centering
+\caption{Paired minus mean differences in $\mc$ with 95\% actor bootstrap intervals. The first three rows use the same scoring outcomes within each column. The last two are paired differences of those contrasts. The full panel includes votes from both audiences on training actors.}
+\begin{tabular*}{.96\textwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Training / evaluation & Original scoring counts & Equal scoring counts\\
+\midrule
+Same panel & $+0.00571\;[-0.00214,0.01392]$ & $+0.00541\;[-0.00279,0.01418]$\\
+Other panel & $+0.00502\;[-0.00275,0.01349]$ & $+0.00423\;[-0.00385,0.01301]$\\
+Full panel / each half & $-0.00808\;[-0.01729,0.00191]$ & $-0.00931\;[-0.01900,0.00100]$\\
+\midrule
+Other minus same & $-0.00070\;[-0.00636,0.00512]$ & $-0.00118\;[-0.00717,0.00518]$\\
+Full minus other & $-0.01310\;[-0.02019,-0.00620]$ & $-0.01354\;[-0.02120,-0.00611]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+After equalizing scoring counts, changing only the overlap between training and scoring panels shifts the contrast by $-0.00118$ nats. Restoring the full training audience shifts it by $-0.01354$ (Figure~\ref{fig:controls}B).
+
+\subsection{A Check Using Only Human Judgments}
+We ask whether votes collected under different viewing conditions identify similar alternatives. For each recording, add half a count to each class of the audio-only and video-only distributions and normalize each separately. Average them, remove the audiovisual leader and renormalize. Score the resulting distribution against the audiovisual alternatives. Match clips by leader, sorted audiovisual counts and acted emotion, retaining groups of size at least two. The gain is expected loss under a uniform reassignment of the audiovisual targets within groups minus loss under the actual pairing. The expectation includes identity assignments.
+
+\begin{table}[H]
+\centering
+\caption{Correspondence across human rating conditions in nats. The final column deletes one actor at a time and rebuilds groups. These are sensitivity ranges. The complete RAVDESS ratings extend well beyond the videos used for the transfer experiment.}
+\begin{tabular*}{.99\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Condition & Total & Eligible & Matched & Own CE & Gain & Deletion range\\
+\midrule
+CREMA-D development & 6,296 & 5,006 & 4,621 & 1.2955 & 0.1674 & $[0.1647,0.1691]$\\
+RAVDESS Speech & 1,440 & 1,036 & 940 & 1.7085 & 0.2281 & $[0.2224,0.2340]$\\
+RAVDESS Song & 1,012 & 711 & 644 & 1.4873 & 0.1432 & $[0.1306,0.1519]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The separate audio-only and video-only gains were 0.1446 and 0.1549 on CREMA-D, 0.2155 and 0.1813 on Speech, and 0.1147 and 0.1534 on Song. Single-modality responses identify alternatives in joint viewing (Figure~\ref{fig:human}). This comparison uses single-modality human judgments and the observed audiovisual leader for each clip.
+
+\clearpage
+\section{Implementation of the Lightweight Study}
+\label{app:light}
+\paragraph{Media and features.}
+We decoded all 6,296 development videos from CREMA-D's \texttt{VideoFlash} directory with their embedded 44.1 kHz audio. We sampled frames at 20, 40, 60 and 80 percent of each clip. YuNet \citep{yunet} returned a face in 25,183 of 25,184 frames. The remaining frame used a center crop. We retained the detection maximizing confidence times box area, expanded the longer side by 10 percent, clipped to the image, resized to $224\times224$ and normalized RGB channels using ImageNet statistics. A frozen HSEmotion model \citep{sav} produced a 1,280-dimensional embedding and eight logits per frame. The temporal mean and standard deviation yield 2,576 visual features. The SHA-256 prefixes of the local YuNet and HSEmotion ONNX files are \texttt{8f2383e4dd3c} and \texttt{ae737990b2e8}. We did not independently verify the identities represented in their pretraining data.
+
+We resampled audio to 16 kHz, used a 25 ms Hann window at a 10 ms hop and calculated a 512-point power spectrum with 48 triangular mel filters from 0 to 8 kHz. In each temporal quarter we took channel-wise means, standard deviations and mean absolute first differences of the log energies. Concatenating the four summaries gives 576 features. CPU extraction with six workers took approximately 406 seconds in the recorded run.
+
+\paragraph{Training runs.}
+We used the projection and residual architecture of Section~\ref{sec:model} with one projection per available stream, train-fold standardization, a uniform reference distribution and the same optimizer and clipping settings. Training rows were sorted by clip identifier before shuffling. The model and minibatch generators use seeds 13, 37 and 71. For each model seed $s$, an additional generator seeded at $9000+s$ supplies one uniform variate per training clip per epoch, shared across sampling conditions. Inverse cumulative probabilities generate the sampled labels. Matched and global sampled shuffles each use a single fixed permutation seed of 101.
+
+\begin{table}[H]
+\centering
+\caption{Unique fits for the second representation. Each target uses four folds and three model seeds. A replay of the first fold for seven soft and three sampled targets reproduced all 30 sets of logits and training loss traces exactly and is excluded from the totals.}
+\begin{tabular*}{.94\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Family & Target settings & Trainable parameters & Fits\\
+\midrule
+Both streams, all votes, soft & 7 & 106,502 & 84\\
+Both streams, two panel directions & $2\times3$ & 106,502 & 72\\
+Sound alone & 2 & 21,926 & 24\\
+Faces alone & 2 & 85,926 & 24\\
+Both streams, sampled & 4 & 106,502 & 48\\
+\midrule
+Total & 21 & & 252\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Order of analysis.}
+We chose the mean, matched shuffles, half pooling, prior, separate modalities and viewer crossover after inspecting the original study and before fitting the complete second representation. We added sampling while the first runs were in progress. The sampled mean, within-panel and equal-count comparisons, fixed-prediction decomposition and human-only correspondence analysis followed inspection of results. The 95\% intervals use the actor resampling procedure in Section~\ref{sec:results} and have no multiplicity adjustment.
+
+\paragraph{Reproduction.}
+We used Python 3.12.3, NumPy 1.26.4 and PyTorch 2.10.0 on CPU. The companion includes all fold predictions. From its reassessment directory, the first block evaluates saved predictions with NumPy. The second retrains on cached features into an empty output directory. The two studies use different features. The second cache contains only the lightweight features.
+\begin{verbatim}
+python evaluate.py
+python alignment.py
+python viewer_check.py
+python audit_modalities.py
+python verify.py
+\end{verbatim}
+\begin{verbatim}
+python train.py --mode AV AB BA V A SLS SM --out refit
+python verify.py --compare refit
+\end{verbatim}

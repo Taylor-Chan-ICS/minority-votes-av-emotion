@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs,amsmath,amssymb}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2027}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{20364B}
+\definecolor{teal}{HTML}{1969A0}
+\definecolor{rust}{HTML}{A65018}
+\definecolor{light}{HTML}{EAF3F9}
+\definecolor{graphite}{HTML}{4D5967}
+\newcommand{\avg}{\textsc{Mean}}
+\newcommand{\cehead}{$\mc\downarrow$}
+\newcommand{\fullhead}{CE$\downarrow$}
+\newcommand{\topone}{Top-1$\uparrow$}
+\newcommand{\toptwo}{Top-2$\uparrow$}
+\hypersetup{colorlinks=true,citecolor=teal,urlcolor=teal,linkcolor=ink,
+pdfsubject={Audiovisual emotion recognition and human label distributions}}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\mc}{\mathrm{CE}_{-}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\real}{\textsc{Paired}}
+\newcommand{\shuf}{\textsc{Shuffled}}
+\newcommand{\prior}{\textsc{Prior}}
+\icmltitlerunning{Learning from Minority Votes in Audiovisual Emotion Recognition}
+\begin{document}
+\twocolumn[
+\icmltitle{Learning from Minority Votes in Audiovisual Emotion Recognition}
+\icmlsetsymbol{equal}{*}
+\begin{icmlauthorlist}
+\icmlauthor{Feihan Chen}{equal,ruc}
+\icmlauthor{Minqi Weng}{equal,ruc}
+\end{icmlauthorlist}
+\icmlaffiliation{ruc}{School of Agricultural Economics and Rural Development, Renmin University of China, Beijing, China}
+\icmlcorrespondingauthor{Feihan Chen}{\href{mailto:2024202845@ruc.edu.cn}{2024202845@ruc.edu.cn}}
+\icmlkeywords{audiovisual emotion recognition, label distributions, human disagreement, soft targets}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{\icmlEqualContribution}
+\input{opening}
+\input{method}
+\input{results}
+\input{replication_study}
+\input{extensions}
+\input{discussion}
+\input{statements}
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{checks}
+\clearpage
+\input{appendix}
+\clearpage
+\input{local_details}
+\clearpage
+\input{visual_results}
+\end{document}

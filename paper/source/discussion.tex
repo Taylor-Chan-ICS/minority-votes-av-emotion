@@ -1,0 +1,56 @@
+\begin{figure*}[t]
+\centering\input{plots/profiles}
+\caption{\textbf{The model misses the reversal in the opening example.} Bars compare ten votes per clip with predictions from the paired model. In A and B the most common alternative to neutral switches from fear to sadness. In C, six viewers chose happy, while the model favors neutral.}
+\label{fig:profiles}
+\end{figure*}
+
+\subsection{Supervised Adaptation and Direct Transfer}
+\label{sec:transfer}
+Changing corpora also changes speakers, recordings and labels \citep{lu,schuller,tavernor}. We compare frozen CREMA-D and random routing networks with identical features and trainable input and output layers (Appendix~\ref{app:repro}).
+
+\begin{table}[t]
+\centering
+\caption{Supervised adaptation. Mean predicts the target training distribution. Random and Source identify the frozen network. Out trains the readouts. I/O also adapts the inputs. CE uses all test clips. Hits count correct predictions among unique leaders.}
+\label{tab:transfer}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & & & Random & \multicolumn{2}{c}{Source}\\
+\cmidrule(l){5-6}
+Target & Score & Mean & I/O & Out & I/O\\
+\midrule
+Speech & CE & 2.156 & 1.046 & 1.002 & \textbf{0.978}\\
+ & Hits / 232 & 30 & 188 & 188 & \textbf{198}\\
+Song & CE & 1.852 & 1.225 & 0.972 & \textbf{0.954}\\
+ & Hits / 82 & 15 & 59 & 61 & \textbf{64}\\
+MSP-Face & CE & 2.104 & \textbf{2.095} & 2.119 & 2.119\\
+ & Hits / 164 & \textbf{42} & 22 & 24 & 25\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Supervised adaptation.}
+On RAVDESS \citep{ravdess}, adapting both ends gives 85.34\% accuracy on Speech and 78.05\% on seven additional Song actors (Table~\ref{tab:transfer}). Relative to random fusion, CE falls by 0.0677 and 0.2712 nats, respectively. Three of four Speech actors and all seven singers benefit (Figure~\ref{fig:speaker}).
+
+On 257 naturalistic MSP-Face clips \citep{vidal}, CE rises by 0.0239, with increases for 11 of 16 speakers. A constant predictor recovers 42 leaders and the adapted network 25. Of 164 unique leaders, 117 win by one vote.
+
+\paragraph{Direct transfer.}
+On shared labels without adaptation, \real{} trails \shuf{} on Speech (145 vs.\ 152 of 171) and leads on Song (61 vs.\ 58 of 73). Conditional CE agrees (Appendix~\ref{app:direct}).
+
+\subsection{Error Analysis}
+\paragraph{Changes in prediction accuracy.}
+The net gain of 80 top-two sets combines 305 gains and 225 losses. Both models miss 1,374 sets. Top-1 recall rises for sadness (46.49\% to 51.86\%) and falls for neutrality (86.65\% to 84.62\%). Narrow leads are hardest (Figures~\ref{fig:margin} and~\ref{fig:classes}).
+
+\paragraph{Which alternatives are underestimated?}
+When happiness leads, neutrality accounts for 75.3\% of remaining votes on average, versus 61.9\% of the remaining predicted probability. When anger leads, the shares for disgust are 68.8\% and 59.1\% (Figure~\ref{fig:heat}).
+
+\paragraph{Revisiting the opening example.}
+The model ranks sadness above fear for both opening clips, missing the reversal in the votes (Figures~\ref{fig:design} and~\ref{fig:profiles}A--B). For actor 1066, it ranks sadness (44.0\%) above the observed leader, neutrality (30.5\%). For actor 1026, it recovers the top two categories but assigns sadness only 14.3\% against 30\% of votes. For actor 1045, six viewers choose happy and four neutral. The model assigns these labels 4.9\% and 76.5\%, respectively.
+
+\section{Conclusion}
+On held-out actors, original votes improve prediction of alternatives and top-two recovery over matched shuffling. The interval for the smaller top-1 gain includes zero.
+
+Averaging within groups removes random assignments and smooths targets. This closes 54\% of the conditional loss gap in the lightweight model. The remaining gain varies with training rule and audience. Reporting both controls separates the cost of shuffling from the gain over a shared distribution.
+
+\paragraph{Limits and next experiment.}
+Both models share folds. Only the lightweight study tests group means and sampling. A prospective test should cross these controls with the stronger encoders, vary vote counts and reserve new actors and viewers.
